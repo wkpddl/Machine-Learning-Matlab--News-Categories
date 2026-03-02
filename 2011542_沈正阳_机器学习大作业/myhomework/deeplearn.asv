@@ -1,0 +1,41 @@
+clc;
+clear;
+
+% 导入数据和标签
+x = load('matlab.mat');
+y = load('Y.mat');
+trainFeatures = x.truncatedTextData(1:10:end, 1:55);
+trainLabels = y.Y(1:10:end, :);
+
+% 特征选择和归一化（根据需要进行操作）
+
+% 划分训练集和测试集
+splitRatio = 0.7; % 训练集占总样本的比例
+numSamples = size(trainFeatures, 1);
+splitIndex = round(splitRatio * numSamples);
+
+trainInput = trainFeatures(1:splitIndex, :)';
+trainTarget = dummyvar(grp2idx(trainLabels(1:splitIndex, :)')')';
+testInput = trainFeatures(splitIndex+1:end, :)';
+testLabels = trainLabels(splitIndex+1:end, :);
+
+% 创建并训练深度神经网络
+numHiddenLayers = 5; % 设置隐藏层数量
+hiddenLayerSize = 50; % 设置隐藏层的神经元数量
+net = feedforwardnet(repmat(hiddenLayerSize, 1, numHiddenLayers));
+net.trainParam.showWindow = true; % 显示训练窗口
+net = train(net, trainInput, trainTarget);
+
+% 在测试集上进行预测
+predictions = net(testInput);
+[~, predictedLabels] = max(predictions);
+
+% 将预测结果转换为标签
+
+
+% 计算准确率
+accuracy = sum(predictedLabels-1 == testLabels') / numel(testLabels);
+fprintf('准确率: %.2f%%\n', accuracy * 100);
+
+% 保存训练好的神经网络模型
+save('trained_network.mat', 'net');

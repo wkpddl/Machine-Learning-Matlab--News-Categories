@@ -1,0 +1,37 @@
+clc;
+clear;
+% 指定CSV文件路径
+csvFile = 'train_set.csv';
+
+% 使用readtable函数打开CSV文件并读取数据
+data = readtable(csvFile);
+
+%转换为数据和标签
+X=data.text;
+Y=data.label;
+textData=X;
+
+
+targetSize = 100000;  % 指定的目标文本大小
+
+truncatedTextData = zeros(size(textData),targetSize);  % 创建存储截断后文本的单元格数组
+for i = 1:numel(textData)
+ 
+    
+    subElements = split(textData{i}, ',');
+   
+    text = str2double(subElements);
+   
+    
+    if size (text) > targetSize
+        truncatedTextData(i,:) = text(1:targetSize);  % 截断文本为指定大小
+    else 
+        truncatedTextData(i,:) = text;  % 不需要截断的文本直接复制
+    end
+end
+
+
+
+% 打印读取到的数据
+
+%{'科技': 0, '股票': 1, '体育': 2, '娱乐': 3, '时政': 4, '社会': 5, '教育': 6,  '游戏': 9, ''财经': 7, '家居': 8,房产': 10, '时尚': 11, '彩票': 12, '星座': 13}
